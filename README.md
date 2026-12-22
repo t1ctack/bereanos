@@ -13,6 +13,7 @@ Criado por **Luis Felipe** ([@luhisfelipe](https://www.instagram.com/luhisfelipe
 
 - Bíblia inteira em duas traduções livres, que funciona também sem internet depois da primeira leitura
 - 6 planos prontos ou plano próprio, com meta diária ou data final
+- Versículos marcados em 6 cores, anotações por versículo e marca-página em 10 cores
 - Desafio de 3 perguntas montado a partir do texto de cada capítulo
 - Dias de caminhada, cajados, XP, níveis, selos e ranking da semana
 - Modo claro, escuro e automático; tutorial guiado

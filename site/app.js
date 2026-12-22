@@ -29,7 +29,7 @@ const aviso = t => { const a = $('#aviso'); a.textContent = t; a.classList.add('
 
 // ── pagar missões e recalcular ──
 function recalcular() {
-  D = calcular(A.st); if (c().t && Tema.modo !== Tema.doCfg(c())) Tema.usar(Tema.doCfg(c())); if (!c().t) return;
+  D = calcular(A.st); Tema.fita(c()); if (c().t && Tema.modo !== Tema.doCfg(c())) Tema.usar(Tema.doCfg(c())); if (!c().t) return;
   const m = missoes(D), h = A.st.log[D.hoje] || {}; let novo = false;
   for (const x of m) if (x.ok && !h['m_' + x.id]) { (A.st.log[D.hoje] ||= {})['m_' + x.id] = [x.xp, agora()]; novo = true; }
   if (novo) { D = calcular(A.st); A.salvar(); }
@@ -149,7 +149,8 @@ function vEu() {
   <div class="numeros"><div><b>${D.fio}</b><span>${D.fio === 1 ? 'dia' : 'dias'} de caminhada</span></div><div><b>${D.recorde}</b><span>maior caminhada</span></div><div><b>${D.nLidos}</b><span>capítulos</span></div><div><b>${D.livrosProntos.length}</b><span>livros</span></div></div>
   <div class="bloco" style="border:0"><h3>Últimas 16 semanas</h3><div class="mapa" role="img" aria-label="${pl(D.diasLidos, 'dia', 'dias')} com leitura ao todo">${mapa}</div></div>
   <div class="bloco"><h3>Selos <small>${S.filter(s => s[4]).length} de ${S.length}</small></h3><div class="selos">${S.map(s => `<div class="${s[4] ? 'ok' : ''}"><i>${IC[s[2]]}</i><b>${s[0]}</b>${s[1]}</div>`).join('')}</div></div>
-  <div class="bloco"><h3>Versículos marcados <small>${D.marcas.length || ''}</small></h3>${D.marcas.length ? D.marcas.slice(0, P?.todas ? 1e3 : 5).map(k => { const [i, n, v] = k.split('_'); return POR_ID[i] ? `<button class="marcado" data-a="ler" data-v="${i}_${n}"><b>${ref(i, n, v)}</b><span data-verso="${k}">…</span></button>` : ''; }).join('') + (D.marcas.length > 5 && !P?.todas ? '<button class="bt leve" data-a="todas-marcas">Ver todos</button>' : '') : '<p class="p">Durante a leitura, toque em um versículo para marcar. Ele aparece aqui.</p>'}</div>
+  <div class="bloco"><h3>Versículos marcados <small>${D.marcas.length || ''}</small></h3>${D.marcas.length ? D.marcas.slice(0, P?.todas ? 1e3 : 5).map(k => { const [i, n, v] = k.split('_'); return POR_ID[i] ? `<button class="marcado" data-a="ver-verso" data-v="${k}"><b><i class="pinta m${corDe(k)}"></i>${ref(i, n, v)}</b><span data-verso="${k}">…</span></button>` : ''; }).join('') + (D.marcas.length > 5 && !P?.todas ? '<button class="bt leve" data-a="todas-marcas">Ver todos</button>' : '') : '<p class="p">Durante a leitura, toque em um versículo para marcar. Ele aparece aqui.</p>'}</div>
+  <div class="bloco"><h3>Minhas anotações <small>${D.notas.length || ''}</small></h3>${D.notas.length ? D.notas.slice(0, P?.notas ? 1e4 : 5).map(([k, t, x]) => { const [i, n, v] = k.split('_'); return POR_ID[i] ? `<button class="marcado nota" data-a="anotar" data-v="${k}"><b>${ref(i, n, v)}<small>${data(dia(new Date(t * 1000)), { day: 'numeric', month: 'short' })}</small></b><span>${esc(x)}</span></button>` : ''; }).join('') + (D.notas.length > 5 && !P?.notas ? '<button class="bt leve" data-a="todas-notas">Ver todas</button>' : '') : '<p class="p">Toque em um versículo durante a leitura e escolha Anotar. Só você vê o que escreve.</p>'}</div>
   <div class="bloco"><h3>Ajustes</h3><button class="ajuste" data-a="tutorial">Como o app funciona<span>Ver tutorial</span></button><button class="ajuste" data-a="editar-eu">Nome e símbolo<span>Editar</span></button><button class="ajuste" data-a="planos">Plano de leitura<span>${esc(D.plano.nome)}</span></button><button class="ajuste" data-a="ritmo">Meta diária<span>${pl(D.meta, 'capítulo', 'capítulos')}</span></button><button class="ajuste" data-a="versao">Tradução<span>${VERSAO[ver()][0]}</span></button><button class="ajuste" data-a="aparencia">Aparência<span>${TEMAS.find(t => t[0] === Tema.modo)[1]}</span></button>${chave('mudo', 'Sons', !c().mudo)}${chave('oculto', 'Aparecer no ranking', !c().oculto)}${N ? `<button class="ajuste" data-a="conta">Conta Google<span>${N.conta ? nuvem : 'Entrar'}</span></button>${N.instalado() ? '' : '<button class="ajuste" data-a="instalar">Instalar no aparelho<span>Como fazer</span></button>'}` : `<div class="ajuste">Progresso<span>${nuvem}</span></div>`}<button class="ajuste" data-a="sobre">Sobre e créditos<span>Ver</span></button><button class="ajuste" data-a="apagar" style="color:var(--fita-t)">Apagar meu progresso</button></div>${autor()}`;
 }
 const encherMarcas = () => document.querySelectorAll('[data-verso]').forEach(async e => { const [i, n, v] = e.dataset.verso.split('_'); try { e.textContent = (await livro(i))[n - 1][v - 1] || ''; } catch { e.textContent = 'Texto indisponível agora.'; } });
@@ -185,8 +186,8 @@ if (N) addEventListener('popstate', () => {
 });
 
 // ── folha ──
-function abrirFolha(titulo, corpo) { if (folha.hidden) focoAntes = document.activeElement; folha.innerHTML = `<div class="fl" role="dialog" aria-modal="true" aria-label="${esc(titulo)}"><div class="fl-cab"><h2>${esc(titulo)}</h2><button class="x" data-a="fechar" aria-label="Fechar">${IC.x}</button></div>${corpo}</div>`; folha.hidden = false; camadas(); folha.querySelector('.x').focus({ preventScroll: true }); }
-function fecharFolha() { folha.hidden = true; folha.innerHTML = ''; camadas(); if (focoAntes?.isConnected) focoAntes.focus({ preventScroll: true }); }
+function abrirFolha(titulo, corpo) { guardarNota(); nk = null; if (folha.hidden) focoAntes = document.activeElement; folha.innerHTML = `<div class="fl" role="dialog" aria-modal="true" aria-label="${esc(titulo)}"><div class="fl-cab"><h2>${esc(titulo)}</h2><button class="x" data-a="fechar" aria-label="Fechar">${IC.x}</button></div>${corpo}</div>`; folha.hidden = false; camadas(); folha.querySelector('.x').focus({ preventScroll: true }); }
+function fecharFolha() { const k = guardarNota(); nk = null; folha.hidden = true; folha.innerHTML = ''; camadas(); if (focoAntes?.isConnected) focoAntes.focus({ preventScroll: true }); if (k) notaMudou(k); }
 function fCap(id, n) {
   const l = D.lidos[`${id}_${n}`], jaHoje = A.st.log[dia()]?.[`${id}_${n}`];
   abrirFolha(ref(id, n), `<p>${minutos(id, n)} min de leitura. ${jaHoje ? 'Você já leu hoje.' : `Vale ${xpCap(id, n, !!l)} XP, mais até 10 no desafio.`}${l && !jaHoje ? ` Última leitura em ${data(dia(new Date(l * 1000)))}.` : ''}</p><button class="bt fita larga" data-a="ler" data-v="${id}_${n}">${l ? 'Ler de novo' : 'Ler agora'}</button><button class="bt papel larga" data-a="papel" data-v="${id}_${n}">Já li na minha Bíblia de papel</button>`);
@@ -219,7 +220,7 @@ function inicio(p = 0) {
 const escolheAv = av => { const [s, k] = av.split('-'); return `<div id="esc-av"><div style="display:grid;place-items:center;margin-bottom:20px">${avatar(av, 'g')}</div><div class="escolha-av ic">${Object.keys(SIMB).map(x => `<button data-a="av" data-v="${x}-${k}" aria-pressed="${x === s}" aria-label="${x}">${avatar(`${x}-${k}`)}</button>`).join('')}</div><div class="escolha-av">${COR.map((q, i) => `<button data-a="av" data-v="${s}-${i}" aria-pressed="${i === +k}" aria-label="Cor ${i + 1}"><span class="av" style="background:${q[0]}"></span></button>`).join('')}</div></div>`; };
 
 // ── leitor ──
-async function ler(id, n, rolar = 0, aqui = false) {
+async function ler(id, n, rolar = 0, aqui = false, alvo = 0) {
   if (!folha.hidden) fecharFolha();
   L = { id, n, ini: Date.now(), sel: null, aqui }; tela.hidden = false; tela.className = 'leitor'; tela.style.setProperty('--tam', (c().tam || 20) + 'px'); tela.scrollTop = 0;
   const cab = `<div class="lt-topo"><div><button class="x" data-a="sair" aria-label="Voltar">${IC.volta}</button><b>${ref(id, n)}</b><button class="x" data-a="alternar-tema" aria-label="Alternar modo claro e escuro">${Tema.escuro() ? IC.sol : IC.lua}</button><button class="x aa" data-a="letra" aria-label="Letra, tema e tradução">Aa</button></div></div>`;
@@ -231,21 +232,55 @@ async function ler(id, n, rolar = 0, aqui = false) {
   try { L.vs = (await livro(id))[n - 1]; } catch { if (L === eu) tela.innerHTML = cab + `<div class="vazio" style="padding:60px 20px">${novelo('susto')}<h3>Não consegui abrir o texto</h3><p>Verifique a internet e tente de novo.</p><button class="bt fita" data-a="ler" data-v="${id}_${n}">Tentar de novo</button></div>`; return; }
   if (L !== eu) return;
   const poesia = ['sl', 'pv', 'ct', 'lm', 'job'].includes(id);
-  tela.innerHTML = cab + `<i id="marcador"></i><article class="texto ${poesia ? 'sangra' : ''}"><h2>${POR_ID[id].nome}</h2><p class="p">Capítulo ${n}, ${minutos(id, n)} min. Toque em um versículo para marcar.</p><span class="cap" aria-hidden="true">${n}</span>${L.vs.map((v, i) => v ? `<span class="v ${A.st.marcas[`${id}_${n}_${i + 1}`] > 0 ? 'm' : ''}" data-a="verso" data-v="${i + 1}" tabindex="0" role="button"><sup>${i + 1}</sup>${esc(v)} </span>` : '').join('')}</article><div class="lt-fim"><button class="bt fita larga" data-a="terminei">Terminei o capítulo</button><p class="p">${VERSAO[base()][0]}</p></div><div id="acao"></div>`;
-  tela.scrollTop = rolar; fita();
+  tela.innerHTML = cab + `<i id="marcador"></i><article class="texto ${poesia ? 'sangra' : ''}"><h2>${POR_ID[id].nome}</h2><p class="p">Capítulo ${n}, ${minutos(id, n)} min. Toque em um versículo para marcar ou anotar.</p><span class="cap" aria-hidden="true">${n}</span>${L.vs.map((v, i) => v ? `<span class="v ${classeV(`${id}_${n}_${i + 1}`)}" data-a="verso" data-v="${i + 1}" tabindex="0" role="button"><sup>${i + 1}</sup>${esc(v)} </span>${icNota(`${id}_${n}_${i + 1}`)}` : '').join('')}</article><div class="lt-fim"><button class="bt fita larga" data-a="terminei">Terminei o capítulo</button><p class="p">${VERSAO[base()][0]}</p></div><div id="acao"></div>`;
+  tela.scrollTop = rolar; const e = alvo && tela.querySelector(`.v[data-v="${alvo}"]`); if (e) { selecionar(alvo); tela.scrollTop += e.getBoundingClientRect().top - tela.clientHeight * .3; } fita();
 }
 function fita() { const m = $('#marcador'); if (!m) return; const t = tela.scrollHeight - tela.clientHeight, p = t > 0 ? Math.min(1, tela.scrollTop / t) : 1; m.style.height = 44 + p * Math.max(0, tela.clientHeight - 130) + 'px'; }
 tela.addEventListener('scroll', () => L && requestAnimationFrame(fita), { passive: true }); addEventListener('resize', () => L && fita());
 function selecionar(v) {
   tela.querySelectorAll('.v.s').forEach(e => e.classList.remove('s')); L.sel = L.sel === v ? null : v; const a = $('#acao'); if (!L.sel) { a.innerHTML = ''; return; }
-  tela.querySelector(`.v[data-v="${v}"]`).classList.add('s'); const m = A.st.marcas[`${L.id}_${L.n}_${v}`] > 0;
-  a.innerHTML = `<div class="lt-acao"><span>${ref(L.id, L.n, v)}</span><button data-a="marcar">${m ? 'Desmarcar' : 'Marcar'}</button><button data-a="copiar">Copiar</button></div>`;
+  const e = tela.querySelector(`.v[data-v="${v}"]`); e.classList.add('s'); acaoVerso();
+  const r = e.getBoundingClientRect(), falta = Math.min(r.bottom - $('.lt-acao').getBoundingClientRect().top + 14, r.top - 80); if (falta > 0) tela.scrollBy({ top: falta, behavior: 'smooth' }); // não deixa o versículo atrás da barra
 }
+// ── cores e anotações ──
+const CORES = ['Amarelo', 'Verde', 'Azul', 'Rosa', 'Roxo', 'Laranja'];
+const corDe = k => Math.min(CORES.length - 1, Math.round(Math.abs(A.st.marcas[k] || 0) % 1 * 10));
+const classeV = k => A.st.marcas[k] > 0 ? 'm m' + corDe(k) : '', temNota = k => nota(A.st.notas[k])[1];
+const icNota = k => temNota(k) ? `<button class="nt" data-a="anotar" data-v="${k}" aria-label="Sua anotação em ${ref(...k.split('_'))}">${IC.nota}</button>` : '';
+const depois = t => Math.max(agora(), Math.floor(Math.abs(t || 0)) + 1); // sempre mais novo que o anterior, senão a junção escolheria o antigo
+function acaoVerso() {
+  const a = $('#acao'); if (!a || !L?.sel) return; const k = `${L.id}_${L.n}_${L.sel}`, on = A.st.marcas[k] > 0, q = corDe(k);
+  a.innerHTML = `<div class="lt-acao" role="group" aria-label="${ref(L.id, L.n, L.sel)}"><div><b>${ref(L.id, L.n, L.sel)}</b><button data-a="copiar">${IC.copia}Copiar</button><button data-a="anotar" data-v="${k}">${IC.nota}${temNota(k) ? 'Ver nota' : 'Anotar'}</button></div><div class="cores">${CORES.map((n, i) => `<button data-a="marcar" data-v="${i}" aria-pressed="${on && q === i}" aria-label="Marcar de ${n.toLowerCase()}"><i class="pinta m${i}">${on && q === i ? IC.ok : ''}</i></button>`).join('')}</div></div>`;
+}
+let nk = null, nBase = '', nTm; // versículo da anotação aberta. Ela se salva sozinha: ao digitar (no aparelho) e ao fechar (na conta)
+const NOTA_MAX = 3000, NOTAS_MAX = N ? 4e5 : 15e4;
+function fNota(k) {
+  const [i, n, v] = k.split('_'), x = temNota(k), aberto = L?.id === i && L.n === +n;
+  abrirFolha(ref(i, n, v), `<blockquote class="cita" tabindex="0" data-verso="${k}">…</blockquote><textarea id="nota" rows="6" maxlength="${NOTA_MAX}" aria-label="Sua anotação" placeholder="O que este versículo diz para você?">${esc(x)}</textarea><p class="p" id="nota-st">Só você vê. Salva sozinha.</p><button class="bt fita larga" data-a="fechar">Pronto</button>${aberto ? '' : `<button class="bt papel larga" data-a="ver-verso" data-v="${k}">Abrir o capítulo</button>`}${x ? '<button class="bt leve larga" style="color:var(--fita-t)" data-a="apagar-nota">Apagar anotação</button>' : ''}`);
+  nk = k; nBase = x.trim(); encherMarcas(); if (!x) $('#nota').focus({ preventScroll: true });
+}
+// põe o texto no estado; devolve o versículo se algo mudou
+function guardarNota(rascunho) {
+  clearTimeout(nTm); const e = $('#nota'); if (!nk || !e) return null; const x = e.value.trim(), velha = nota(A.st.notas[nk]);
+  if (x !== nBase) { // só grava o que foi digitado aqui: nota aberta e parada não passa por cima da edição de outro aparelho
+    if (x.length > velha[1].length && D.notas.reduce((s, o) => s + o[2].length, x.length - velha[1].length) > NOTAS_MAX) { aviso('Suas anotações encheram o espaço. Apague alguma antiga'); return null; }
+    A.st.notas[nk] = [depois(velha[0]), x]; nBase = x; sujas.add(nk);
+  }
+  if (!sujas.size) return null; if (rascunho) { A.gravarLocal(); return null; }
+  sujas.clear(); A.salvar(); recalcular(); return nk;
+}
+const sujas = new Set();
+function notaMudou(k) {
+  const [i, n, v] = k.split('_'); if (tela.hidden) return desenhar(); if (L?.id !== i || L.n !== +n) return;
+  const e = tela.querySelector(`.v[data-v="${v}"]`); if (!e) return; if (e.nextElementSibling?.matches('.nt')) e.nextElementSibling.remove(); e.insertAdjacentHTML('afterend', icNota(k)); acaoVerso();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') guardarNota(); }, true);
+const opFita = () => `<h3 class="sub">Cor do marca-página</h3><div class="fitas">${Tema.fitas.map(([k, n]) => `<button data-a="fita" data-v="${k}" aria-pressed="${Tema.fitaDe(c()) === k}"><i data-fita="${k}"></i>${n}</button>`).join('')}</div>`;
 const TEMAS = [['claro', 'Claro'], ['escuro', 'Escuro'], ['auto', 'Automático']];
 const opTema = () => `<div class="fichas">${TEMAS.map(([k, n]) => `<button data-a="tema" data-v="${k}" aria-pressed="${Tema.modo === k}">${n}</button>`).join('')}</div>`;
-const fAparencia = () => abrirFolha('Aparência', `<p>O modo escuro usa tons de couro e cansa menos os olhos à noite. No automático, o app acompanha o seu aparelho.</p>${opTema()}<button class="bt fita larga" data-a="fechar">Pronto</button>`);
+const fAparencia = () => abrirFolha('Aparência', `<p>O modo escuro usa tons de couro e cansa menos os olhos à noite. No automático, o app acompanha o seu aparelho.</p>${opTema()}${opFita()}<button class="bt fita larga" data-a="fechar">Pronto</button>`);
 function mudarTema(m) { if (I) I.tema = m; else mudarCfg({ tema: m, noite: false }); Tema.usar(m); if (tela.hidden) desenhar(); }
-const fLetra = () => abrirFolha('Leitura', `<div class="fichas">${[[17, 'Pequena'], [20, 'Média'], [24, 'Grande'], [29, 'Enorme']].map(([t, n]) => `<button data-a="tam" data-v="${t}" aria-pressed="${(c().tam || 20) === t}">${n}</button>`).join('')}</div>${opTema()}${opVersao()}`);
+const fLetra = () => abrirFolha('Leitura', `<div class="fichas">${[[17, 'Pequena'], [20, 'Média'], [24, 'Grande'], [29, 'Enorme']].map(([t, n]) => `<button data-a="tam" data-v="${t}" aria-pressed="${(c().tam || 20) === t}">${n}</button>`).join('')}</div>${opTema()}${opFita()}<h3 class="sub">Tradução</h3>${opVersao()}`);
 const opVersao = () => `<div class="opc">${Object.entries(VERSAO).map(([k, [n, d]]) => `<button data-a="ver" data-v="${k}" aria-pressed="${ver() === k}"><span><b>${n}</b><small>${d}</small></span></button>`).join('')}</div>`;
 
 // ── terminar, desafio, festa ──
@@ -296,7 +331,8 @@ const par = v => { const i = v.lastIndexOf('_'); return [v.slice(0, i), +v.slice
 const ACAO = {
   aba: v => ir(v), tutorial, fio: fFio, cem: fCem, fechar: fecharFolha, planos: () => { P = { livros: new Set(D.plano.livros), livrosL: D.plano.livros, meta: D.meta }; abrirFolha('Plano de leitura', `<p>O que você já leu continua contando.</p><div class="opc">${opPlanos(c().pid)}</div>`); },
   'abre-un': v => { const y = pg.scrollTop; abertas.has(v) ? abertas.delete(v) : abertas.add(v); desenhar(); pg.scrollTop = y; document.querySelector(`[data-a="abre-un"][data-v="${v}"]`)?.focus({ preventScroll: true }); },
-  cap: v => fCap(...par(v)), livro: fLivro, ler: v => ler(...par(v)), papel: v => terminar(...par(v), true), 'todas-marcas': () => { P = { todas: true }; desenhar(); },
+  cap: v => fCap(...par(v)), livro: fLivro, ler: v => ler(...par(v)), papel: v => terminar(...par(v), true), 'todas-marcas': () => { P = { ...P, todas: true }; desenhar(); }, 'todas-notas': () => { P = { ...P, notas: true }; desenhar(); },
+  'ver-verso': v => { const [i, n, x] = v.split('_'); ler(i, +n, 0, true, +x); },
   plano: v => { if (I) { Object.assign(I, { pid: v, plano: PLANOS[v].nome, livros: PLANOS[v].livros }); const y = tela.scrollTop; inicio(2); tela.scrollTop = y; return; } P = { pid: v, nome: PLANOS[v].nome, livrosL: PLANOS[v].livros, meta: D.meta, mesmo: v === c().pid }; fRitmo(); },
   montar: () => { P.livros = new Set(c().pid === 'meu' || I?.pid === 'meu' ? P.livrosL : []); abrirFolha('Monte o seu plano', `<div id="mt">${montar()}</div><div id="mt-pe" style="position:sticky;bottom:-24px;background:var(--papel);padding:12px 0 24px;margin-bottom:-24px">${peMontar()}</div>`); },
   'tira-poe': (v, b) => { const s = P.livros; s.has(v) ? s.delete(v) : s.add(v); b.setAttribute('aria-pressed', s.has(v)); $('#mt-pe').innerHTML = peMontar(); },
@@ -312,7 +348,12 @@ const ACAO = {
   mudo: () => { mudarCfg({ mudo: !c().mudo }); desenhar(); som(660); }, oculto: () => { mudarCfg({ oculto: !c().oculto }); desenhar(); },
   versao: () => abrirFolha('Tradução', opVersao()), ver: v => { mudarCfg({ ver: v }); fecharFolha(); L ? ler(L.id, L.n) : (recalcular(), desenhar()); },
   letra: fLetra, tam: v => { mudarCfg({ tam: +v }); tela.style.setProperty('--tam', v + 'px'); fita(); fLetra(); }, tema: v => { mudarTema(v); $('[data-a=letra]') && L ? fLetra() : fAparencia(); }, 'alternar-tema': () => { mudarTema(Tema.escuro() ? 'claro' : 'escuro'); if (I) return; aviso(Tema.escuro() ? 'Modo escuro ligado' : 'Modo claro ligado'); }, aparencia: () => fAparencia(),
-  aqui: () => ler(L.id, L.n, 0, true), verso: v => selecionar(+v), marcar: () => { const k = `${L.id}_${L.n}_${L.sel}`, on = !(A.st.marcas[k] > 0); A.st.marcas[k] = on ? agora() : -agora(); A.salvar(); recalcular(); tela.querySelector(`.v[data-v="${L.sel}"]`).classList.toggle('m', on); if (on) som(784); selecionar(L.sel); },
+  aqui: () => ler(L.id, L.n, 0, true), verso: v => selecionar(+v), marcar: v => {
+    const k = `${L.id}_${L.n}_${L.sel}`, era = A.st.marcas[k], on = !(era > 0 && corDe(k) === +v); A.st.marcas[k] = on ? depois(era) + v / 10 : -depois(era);
+    A.salvar(); recalcular(); tela.querySelector(`.v[data-v="${L.sel}"]`).className = `v s ${classeV(k)}`; if (on) som(784); acaoVerso(); $(`.cores [data-v="${v}"]`)?.focus({ preventScroll: true });
+  },
+  anotar: k => fNota(k), 'apagar-nota': () => { $('#nota').value = ''; fecharFolha(); aviso('Anotação apagada'); },
+  fita: v => { mudarCfg({ fita: v }); Tema.fita(c()); const y = $('.fl').scrollTop; L ? fLetra() : fAparencia(); $('.fl').scrollTop = y; $(`[data-a=fita][data-v="${v}"]`)?.focus({ preventScroll: true }); },
   copiar: async () => { try { await navigator.clipboard.writeText(`“${L.vs[L.sel - 1]}” ${ref(L.id, L.n, L.sel)} (${VERSAO[base()][0]})`); aviso('Versículo copiado'); } catch { aviso('Não consegui copiar aqui'); } },
   entrar, conta: () => fConta(), convidar, instalar,
   'copiar-link': async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname); aviso('Endereço copiado'); } catch { aviso(location.host + location.pathname); } },
@@ -323,7 +364,7 @@ const ACAO = {
   alt: (v, b) => { if (!Z || Z.visto) return; Z.resp = +v; document.querySelectorAll('.alts button').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', x === b); }); if ($('#lac')) $('#lac').textContent = b.textContent; $('#conf').disabled = false; },
   poe: (v, b) => { if (!Z || Z.visto || Z.ordem.includes(+v)) return; b.classList.add('foi'); Z.ordem.push(+v); resp(); }, tira: v => { if (!Z || Z.visto) return; Z.ordem = Z.ordem.filter(i => i !== +v); $(`#banco [data-v="${v}"]`).classList.remove('foi'); resp(); },
   conferir, seguir: () => { if (!Z?.visto) return; ++Z.i < Z.qs.length ? questao() : premiar(); }, pular: () => { abrirFolha('Pular o desafio?', bichoFolha('bravo') + '<p>Cem não gostou da ideia, mas o capítulo conta como lido do mesmo jeito. Você só perde os pontos das perguntas que faltam.</p><button class="bt fita larga" data-a="fechar">Continuar respondendo</button><button class="bt papel larga" data-a="pular-sim">Pular</button>'); }, 'pular-sim': () => { fecharFolha(); premiar(); }, 'festa-ok': proxFesta,
-  apagar: () => abrirFolha('Apagar tudo?', bichoFolha('triste') + '<p>Capítulos lidos, caminhada, XP e versículos marcados somem de todos os seus aparelhos. Não dá para desfazer.</p><button class="bt papel larga" data-a="fechar">Manter meu progresso</button><button class="bt fita larga" data-a="apagar-sim">Apagar tudo</button>'),
+  apagar: () => abrirFolha('Apagar tudo?', bichoFolha('triste') + '<p>Capítulos lidos, caminhada, XP, versículos marcados e anotações somem de todos os seus aparelhos. Não dá para desfazer.</p><button class="bt papel larga" data-a="fechar">Manter meu progresso</button><button class="bt fita larga" data-a="apagar-sim">Apagar tudo</button>'),
   'apagar-sim': () => { A.st = { ...vazio(), e: A.st.e + 1, cfg: { ...c(), desde: 0, t: agora() } }; A.salvar(); recalcular(); fecharFolha(); ir('trilha'); },
   sobre: () => abrirFolha('Sobre o Bereanos', `${autor()}<p>O aviso acima é do app. Os textos bíblicos e as fontes pertencem aos seus donos, listados abaixo.</p><p>O nome vem de Atos 17:11: os bereanos, moradores da cidade de Bereia, receberam a palavra com boa vontade e examinavam as Escrituras todos os dias. A ovelha Cem vem de Lucas 15.</p><h3 style="margin:20px 0 10px">Traduções e fontes</h3><p><b>Biblica® Open Nova Bíblia Viva 2007</b> © 2007, 2010 Biblica, Inc. Licença <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br" target="_blank" rel="noopener">CC BY-SA 4.0</a>. O original está disponível de graça em <a href="https://www.biblica.com">biblica.com</a> e <a href="https://open.bible">open.bible</a>. “Biblica” é marca registrada da Biblica, Inc.</p><p><b>Bíblia Livre (BLIVRE)</b> © Diego Santos, Mario Sérgio e Marco Teles, fevereiro de 2018. Licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="noopener">CC BY 4.0</a>. Os espaços e a pontuação da NBV e da BLIVRE foram ajustados para a tela.</p><p><b>NVI</b> © Biblica, Inc. e <b>ACF</b> © Sociedade Bíblica Trinitariana do Brasil, todos os direitos reservados. O app não guarda esses textos: só abre o capítulo em <a href="https://www.bible.com/pt/bible/129/JHN.1.NVI" target="_blank" rel="noopener">bible.com</a> e <a href="https://www.bibliaonline.com.br/acf" target="_blank" rel="noopener">bibliaonline.com.br</a>.</p><p>Fontes Grenze Gotisch, Figtree e Literata, licença SIL OFL.</p><p>Seu progresso é privado. No ranking aparecem apenas nome, símbolo, XP, dias de caminhada e o último dia em que você abriu o app.${N ? ' <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a>' : ''}</p>`)
 };
@@ -333,9 +374,9 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (!folha.hidden) fecharFolha(); else if (L) fecharTela(); }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.v')) { e.preventDefault(); e.target.click(); }
   if (e.key === 'Enter' && e.target.id === 'nome' && I?.nome.trim()) inicio(1);
-  if (e.key === 'Tab' && !folha.hidden) { const f = [...folha.querySelectorAll('button:not(:disabled),input,a')], a = document.activeElement; if (!folha.contains(a) || (e.shiftKey ? a === f[0] : a === f.at(-1))) { e.preventDefault(); (e.shiftKey ? f.at(-1) : f[0]).focus(); } }
+  if (e.key === 'Tab' && !folha.hidden) { const f = [...folha.querySelectorAll('button:not(:disabled),input,textarea,a')], a = document.activeElement; if (!folha.contains(a) || (e.shiftKey ? a === f[0] : a === f.at(-1))) { e.preventDefault(); (e.shiftKey ? f.at(-1) : f[0]).focus(); } }
 });
-document.addEventListener('input', e => { const t = e.target; if (t.id === 'nome') { I.nome = t.value; $('#ini-ok').disabled = !t.value.trim(); } if (t.id === 'busca') { busca = t.value; $('#estante').innerHTML = estante(); } });
+document.addEventListener('input', e => { const t = e.target; if (t.id === 'nota') { clearTimeout(nTm); nTm = setTimeout(() => guardarNota(true), 700); const f = NOTA_MAX - t.value.length; $('#nota-st').textContent = f < 300 ? `Faltam ${pl(f, 'letra', 'letras')} para o limite.` : 'Só você vê. Salva sozinha.'; } if (t.id === 'nome') { I.nome = t.value; $('#ini-ok').disabled = !t.value.trim(); } if (t.id === 'busca') { busca = t.value; $('#estante').innerHTML = estante(); } });
 document.addEventListener('change', e => { if (e.target.id !== 'ate' || !e.target.value) return; const dias = Math.round((deDia(e.target.value) - deDia(dia())) / 864e5) + 1; if (dias < 1) return; const m = Math.ceil(caps(I ? I.livros : P.livrosL) / dias); if (m > 20) return aviso(`Seriam ${m} capítulos por dia. Escolha uma data mais longe.`); ACAO.meta(m); });
 largo.addEventListener('change', () => { if (D && c().t) desenhar(true); });
 let ultDia = dia(); setInterval(() => { if (dia() !== ultDia) { ultDia = dia(); recalcular(); if (tela.hidden) desenhar(); A.publicar(); } }, 30000);

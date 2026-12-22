@@ -2,7 +2,8 @@
 // O estado é feito só de coisas que se somam (registro por dia, marcações), então dá para
 // juntar celular e computador sem perder leitura: juntar(a, b) sempre dá o mesmo resultado.
 //   log[dia][chave] = [xp, instante]   chaves: "jo_3" capítulo, "d_jo_3" desafio, "m_meta" missão
-//   marcas["jo_3_16"] = instante (negativo = desmarcado)      cfg = último a mexer vence
+//   marcas["jo_3_16"] = instante, com a cor na casa decimal (…,3 = cor 3); negativo = desmarcado
+//   notas["jo_3_16"] = [instante, texto]   texto vazio = apagada      cfg = último a mexer vence
 const POR_ID = Object.fromEntries(LIVROS.map(l => [l.id, l]));
 const TOTAL_CAPS = LIVROS.reduce((s, l) => s + l.n, 0);
 const agora = () => Math.floor(Date.now() / 1000);
@@ -25,18 +26,20 @@ const caps = livros => livros.reduce((s, id) => s + (POR_ID[id]?.n || 0), 0);
 const NIVEIS = [[0, 'Grão de mostarda'], [150, 'Broto'], [500, 'Videira'], [1200, 'Figueira'], [2500, 'Oliveira'], [5000, 'Palmeira'], [10000, 'Cedro do Líbano']];
 const nivel = xp => { let i = 0; while (NIVEIS[i + 1] && xp >= NIVEIS[i + 1][0]) i++; const de = NIVEIS[i][0], ate = NIVEIS[i + 1]?.[0]; return { i, nome: NIVEIS[i][1], prox: NIVEIS[i + 1]?.[1], falta: ate ? ate - xp : 0, pct: ate ? (xp - de) / (ate - de) * 100 : 100 }; };
 
-const vazio = () => ({ v: 1, e: 0, cfg: { t: 0 }, log: {}, marcas: {} });
+const vazio = () => ({ v: 1, e: 0, cfg: { t: 0 }, log: {}, marcas: {}, notas: {} });
 const obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
-function limpar(s) { s = obj(s); return { v: 1, e: +s.e || 0, cfg: { t: 0, ...obj(s.cfg) }, log: obj(s.log), marcas: obj(s.marcas) }; }
+function limpar(s) { s = obj(s); return { v: 1, e: +s.e || 0, cfg: { t: 0, ...obj(s.cfg) }, log: obj(s.log), marcas: obj(s.marcas), notas: Object.fromEntries(Object.entries(obj(s.notas)).map(([k, x]) => [k, nota(x)]).filter(x => x[1][0] > 0)) }; }
+const nota = x => Array.isArray(x) ? [+x[0] || 0, String(x[1] ?? '')] : [0, ''];
 function juntar(a, b) {
   a = limpar(a); b = limpar(b);
   if (a.e !== b.e) return structuredClone(a.e > b.e ? a : b);
-  const r = { v: 1, e: a.e, cfg: { ...(b.cfg.t > a.cfg.t ? b.cfg : a.cfg) }, log: {}, marcas: { ...a.marcas } };
+  const r = { v: 1, e: a.e, cfg: { ...(b.cfg.t > a.cfg.t ? b.cfg : a.cfg) }, log: {}, marcas: { ...a.marcas }, notas: { ...a.notas } };
   for (const d of new Set([...Object.keys(a.log), ...Object.keys(b.log)])) {
     const x = obj(a.log[d]), y = obj(b.log[d]), o = r.log[d] = {};
     for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) { const p = x[k] || [0, 0], q = y[k] || [0, 0]; o[k] = [Math.max(+p[0] || 0, +q[0] || 0), Math.max(+p[1] || 0, +q[1] || 0)]; }
   }
   for (const [k, t] of Object.entries(b.marcas)) if (Math.abs(t) > Math.abs(r.marcas[k] || 0)) r.marcas[k] = t;
+  for (const [k, x] of Object.entries(b.notas)) { const p = nota(r.notas[k]), q = nota(x); if (q[0] > p[0] || q[0] === p[0] && q[1] > p[1]) r.notas[k] = q; }
   return r;
 }
 const canon = x => Array.isArray(x) ? '[' + x.map(canon).join() + ']' : x && typeof x === 'object' ? '{' + Object.keys(x).sort().map(k => JSON.stringify(k) + ':' + canon(x[k])).join() + '}' : JSON.stringify(x) ?? 'null';
@@ -66,6 +69,7 @@ function calcular(st, hoje = dia()) {
   D.nLidos = Object.keys(D.lidos).length;
   D.porLivro = {}; for (const l of LIVROS) { let n = 0; for (let c = 1; c <= l.n; c++) if (D.lidos[l.id + '_' + c]) n++; D.porLivro[l.id] = n; if (n === l.n) D.livrosProntos.push(l.id); }
   D.marcas = Object.entries(st.marcas).filter(([, t]) => t > 0).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  D.notas = Object.entries(st.notas).map(([k, x]) => [k, ...nota(x)]).filter(x => x[2]).sort((a, b) => b[1] - a[1]);
   D.marcouHoje = Object.values(st.marcas).some(t => t > 0 && dia(new Date(t * 1000)) === hoje);
   // plano
   const c = st.cfg, livros = (Array.isArray(c.livros) ? c.livros : []).filter(id => POR_ID[id]), desde = +c.desde || 0;

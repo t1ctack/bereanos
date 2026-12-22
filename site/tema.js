@@ -9,8 +9,12 @@ const Tema = {
     document.querySelectorAll('img[data-humor]').forEach(i => { const s = this.ovelha(i.dataset.humor, i.dataset.borda); if (i.getAttribute('src') !== s) i.src = s; });
     document.querySelectorAll('[data-a=alternar-tema]').forEach(b => { b.innerHTML = e ? IC.sol : IC.lua; b.title = e ? 'Mudar para o modo claro' : 'Mudar para o modo escuro'; b.setAttribute('aria-label', b.title); });
   },
+  // cor do marca-página (a fita): só a fita muda, botões e avisos continuam vermelhos
+  fitas: [['vermelho', 'Vermelho'], ['vinho', 'Vinho'], ['rosa', 'Rosa'], ['laranja', 'Laranja'], ['dourado', 'Dourado'], ['verde', 'Verde'], ['turquesa', 'Turquesa'], ['azul', 'Azul'], ['roxo', 'Roxo'], ['marrom', 'Marrom']],
+  fitaDe: c => Tema.fitas.some(f => f[0] === c?.fita) ? c.fita : 'vermelho',
+  fita(c) { document.documentElement.dataset.fita = this.fitaDe(c); },
   ovelha(h, borda) { return `novelo/${h}${borda || this.escuro() ? '-borda' : ''}.svg`; } // no fundo escuro, contorno claro
 };
-try { Tema.usar(Tema.doCfg(JSON.parse(localStorage.getItem('fio:estado'))?.st?.cfg)); } catch {}
+try { const cfg = JSON.parse(localStorage.getItem('fio:estado'))?.st?.cfg; Tema.fita(cfg); Tema.usar(Tema.doCfg(cfg)); } catch {}
 Tema.sistema.addEventListener('change', () => Tema.usar(Tema.modo));
 new MutationObserver(() => Tema.usar(Tema.modo)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
