@@ -1,0 +1,35 @@
+name: Testar e publicar
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: publicar, cancel-in-progress: false }
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' }
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: node testes/regras.js
+      - run: python3 testes/publico.py
+  publicar:
+    # só roda depois que as variáveis do Google forem criadas (veja o README); nenhuma senha fica no repositório
+    needs: testar
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.GCP_CONTA != ''
+    runs-on: ubuntu-latest
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: python3 ferramentas/preparar.py
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_PROVEDOR }}
+          service_account: ${{ vars.GCP_CONTA }}
+      - run: npx --yes firebase-tools@16 deploy --only hosting,firestore:rules,firestore:indexes --project "${{ vars.GCP_PROJETO }}" --non-interactive

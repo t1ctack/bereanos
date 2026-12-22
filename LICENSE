@@ -1,0 +1,18 @@
+Copyright (c) 2026 Luis Felipe (https://github.com/t1ctack). Todos os direitos reservados.
+
+O código, o nome, o visual e as ilustrações do Bereia podem ser vistos neste repositório,
+mas não podem ser copiados, modificados, distribuídos ou usados em outros produtos sem
+autorização por escrito do autor.
+
+Esta reserva NÃO se aplica ao material de terceiros abaixo, que segue as próprias licenças:
+
+- site/biblia/nbv-*.json: Biblica® Open Nova Bíblia Viva 2007, Copyright © 2007, 2010 by
+  Biblica, Inc. Licença CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+  “Biblica” é marca registrada da Biblica, Inc. O original está disponível de graça em
+  www.biblica.com e open.bible. Mudanças: conversão de formato (JSON) e ajuste de espaços
+  entre aspas. Estes arquivos adaptados também são oferecidos sob CC BY-SA 4.0.
+- site/biblia/blivre-*.json: Bíblia Livre (BLIVRE), Copyright © Diego Santos, Mario Sérgio e
+  Marco Teles, fevereiro de 2018. Licença CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+  Mudanças: conversão de formato e ajuste de espaços e pontuação.
+- site/fontes: Grenze Gotisch, Figtree e Literata, licença SIL Open Font License 1.1.
+- site/vendor/firebase.js: Firebase JS SDK, Google LLC, licença Apache 2.0.

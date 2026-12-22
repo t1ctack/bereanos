@@ -1,0 +1,13 @@
+{
+  "name": "bereia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bereia: leitura bíblica, um capítulo por dia",
+  "license": "UNLICENSED",
+  "scripts": {
+    "teste": "node testes/regras.js && python3 testes/publico.py",
+    "preparar": "python3 ferramentas/preparar.py",
+    "firebase:atualizar": "esbuild ferramentas/firebase-entrada.js --bundle --minify --format=iife --global-name=FB --target=es2020 --legal-comments=eof --outfile=site/vendor/firebase.js"
+  },
+  "devDependencies": { "esbuild": "0.28.2", "firebase": "13.5.1" }
+}
