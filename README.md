@@ -45,11 +45,11 @@ pública do projeto; ela não é segredo.
 
 ```bash
 python3 ferramentas/preparar.py
-npx firebase-tools@16 deploy --project SEU_PROJETO
+npx firebase-tools@16 deploy --project appbereanos
 ```
 
-Cada envio para `main` roda os testes. Se as variáveis `GCP_PROJETO`, `GCP_PROVEDOR` e
-`GCP_CONTA` existirem no repositório, também publica sozinho, sem chave nem senha guardada.
+Cada envio para `main` roda os testes e, se tudo passar, publica sozinho. O GitHub entra no Google
+sem chave nem senha guardada; `ferramentas/no-ar.sh` foi o que criou essa permissão, uma única vez.
 
 ## Direitos
 
