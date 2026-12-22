@@ -14,9 +14,12 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-python@v7
         with: { python-version: '3.13' }
-      - run: pip install playwright && playwright install --with-deps chromium
+      - run: pip install playwright && playwright install --only-shell chromium
       - run: node testes/regras.js
       - run: python3 testes/publico.py
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 25 }
+      - run: npx --yes firebase-tools@16 emulators:exec --only firestore --project demo-bereanos "python3 testes/banco.py"
   publicar:
     # entra no Google sem chave nem senha: a permissão vale só para a main deste repositório (ferramentas/no-ar.sh)
     needs: testar
@@ -35,5 +38,5 @@ jobs:
       - run: npx --yes firebase-tools@16 deploy --only hosting,firestore:rules,firestore:indexes --project appbereanos --non-interactive
       - uses: actions/setup-python@v7
         with: { python-version: '3.13' }
-      - run: pip install playwright && playwright install --with-deps chromium
+      - run: pip install playwright && playwright install --only-shell chromium
       - run: python3 testes/no_ar.py

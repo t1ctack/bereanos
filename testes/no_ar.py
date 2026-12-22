@@ -18,6 +18,10 @@ with sync_playwright() as pw:
     pronto = p.evaluate("Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise(f => setTimeout(f, 20000, false))])")
     ok('guarda o app para usar sem internet', pronto)
     ok('nenhum erro ao abrir', not erros, erros)
+    with p.expect_popup() as j: p.get_by_role('button', name='entrar com Google').click()
+    try: j.value.wait_for_url(re.compile('accounts.google.com'), timeout=20000); v = True
+    except Exception: v = False
+    ok('janela do Google abre', v, j.value.url[:80]); j.value.close(); p.wait_for_timeout(500)
     # o login usa uma moldura do firebaseapp.com: ela precisa carregar sem ser barrada
     q = c.new_page(); r = q.goto(f'https://{P}.firebaseapp.com/__/auth/iframe')
     ok('moldura do login liberada', r.ok and 'x-frame-options' not in r.headers, r.headers)
