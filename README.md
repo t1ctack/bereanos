@@ -1,13 +1,13 @@
 <img src="site/icones/icone-192.png" width="96" alt="">
 
-# Bereia
+# Bereanos
 
 App gratuito para ler a Bíblia um capítulo por dia, com trilha de leitura, desafios rápidos,
 missões, ranking semanal e a ovelha Cem. O nome vem de Atos 17:11.
 
 Criado por **Luis Felipe** ([@luhisfelipe](https://www.instagram.com/luhisfelipe/), [t1ctack](https://github.com/t1ctack)).
 
-![Bereia](site/icones/compartilhar.png)
+![Bereanos](site/icones/compartilhar.png)
 
 ## O que tem
 

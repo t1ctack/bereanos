@@ -1,6 +1,6 @@
 {
-  "name": "Bereia: leitura bíblica",
-  "short_name": "Bereia",
+  "name": "Bereanos: leitura bíblica",
+  "short_name": "Bereanos",
   "description": "Leia a Bíblia um capítulo por dia, com desafios, missões e ranking.",
   "lang": "pt-BR", "dir": "ltr", "id": "/", "start_url": "/", "scope": "/",
   "display": "standalone", "orientation": "any",

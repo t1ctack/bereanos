@@ -50,7 +50,7 @@ body,.pagina,.fl,#tela,.bt,.selo-un,input{transition:background-color .25s,color
 
 .redondo{flex:none;width:34px;height:34px;margin-left:-8px;border-radius:50%;border:1.5px solid var(--ouro);color:var(--ouro2);font-weight:800;position:relative;display:grid;place-items:center}.redondo:after{content:"";position:absolute;inset:-6px -4px}.redondo:hover{background:var(--capa2)}.redondo svg{width:19px;height:19px}#tema{margin-left:-6px}
 .escuro .linha.eu,.escuro .missao .ic,.escuro .autor a{box-shadow:inset 0 0 0 1px var(--ouro3)}.escuro .no.ok{background:radial-gradient(circle at 34% 28%,#ecd48f,#bd9443 62%);box-shadow:0 7px 0 #5f4a1c,inset 0 0 0 5px #d3b364}.escuro .lombo{box-shadow:0 0 0 1px #4c3d33}.escuro #tutor-luz{--v:#080504d9;box-shadow:0 0 0 3px var(--ouro),0 0 0 200vmax var(--v)}.escuro #tutor-luz.cheia{box-shadow:0 0 0 200vmax var(--v)}
-@media(max-width:899px){#topo{gap:10px}#placar{gap:0}#placar button{padding:0 6px}}
+@media(max-width:899px){.marca{gap:6px}.marca b{font-size:26px}#topo{gap:10px}#placar{gap:0}#placar button{padding:0 6px}}
 
 /* tutorial */
 #tutor{position:fixed;inset:0;z-index:45}
@@ -170,7 +170,7 @@ input:focus{outline:0;border-color:var(--fita)}
 #capa{z-index:50;display:grid;place-items:center;padding:18px;transition:transform .7s cubic-bezier(.6,0,.2,1),opacity .7s;transform-origin:left}
 #capa.abre{transform:perspective(1600px) rotateY(-100deg);opacity:.4;pointer-events:none}
 .capa-in{width:min(100%,420px);min-height:min(100%,600px);display:grid;place-content:center;justify-items:center;text-align:center;border:2px solid var(--ouro);outline:1px solid var(--ouro3);outline-offset:-10px;border-radius:10px;padding:34px;background:radial-gradient(circle at 30% 20%,var(--capa3),var(--capa) 65%)}
-.capa-in .nome{font:650 1px/1.02 var(--tit);font-size:clamp(60px,20vw,88px);color:var(--ouro2);margin:14px 0 6px}.capa-in svg{width:120px;height:120px}
+.capa-in .nome{font:650 1px/1.02 var(--tit);font-size:clamp(46px,16vw,78px);color:var(--ouro2);margin:14px 0 6px}.capa-in svg{width:120px;height:120px}
 .ini{min-height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));color:var(--tinta)}
 #tela.papel{background:var(--papel);color:var(--tinta)}
 .ini .corpo{flex:1;padding:24px 0}.ini .novelo-g{width:200px;margin:0 auto 14px}.ini h2{margin-bottom:8px;font-size:40px}.ini .corpo>.p{margin-bottom:20px;font-size:16px}

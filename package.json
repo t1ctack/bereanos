@@ -1,8 +1,8 @@
 {
-  "name": "bereia",
+  "name": "bereanos",
   "version": "1.0.0",
   "private": true,
-  "description": "Bereia: leitura bíblica, um capítulo por dia",
+  "description": "Bereanos: leitura bíblica, um capítulo por dia",
   "license": "UNLICENSED",
   "scripts": {
     "teste": "node testes/regras.js && python3 testes/publico.py",
