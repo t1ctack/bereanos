@@ -33,3 +33,7 @@ jobs:
           workload_identity_provider: projects/812361765958/locations/global/workloadIdentityPools/github/providers/bereanos
           service_account: publicar@appbereanos.iam.gserviceaccount.com
       - run: npx --yes firebase-tools@16 deploy --only hosting,firestore:rules,firestore:indexes --project appbereanos --non-interactive
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' }
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: python3 testes/no_ar.py

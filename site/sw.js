@@ -1,4 +1,4 @@
-// Deixa o app abrir sem internet. VERSAO é trocada a cada publicação por ferramentas/montar.py.
+// Deixa o app abrir sem internet. VERSAO é trocada a cada publicação por ferramentas/preparar.py.
 const VERSAO = 'dev', APP = 'app-' + VERSAO, TEXTO = 'texto-' + '__TEXTO__';
 const CASCA = [/*CASCA*/];
 addEventListener('install', e => e.waitUntil(caches.open(APP).then(c => c.addAll(CASCA.map(u => new Request(u, { cache: 'reload' })))).then(() => skipWaiting())));
